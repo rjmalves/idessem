@@ -127,6 +127,15 @@ def test_tabela_pdo_oper_usih():
         assert pdo.tabela.at[0, "pi_balanco_hidrico"] == 206.01
 
 
+def test_tabela_ausente_pdo_oper_usih():
+    cabecalho = MockPdoOperUsih[: MockPdoOperUsih.index("\n", 10)]
+    m: MagicMock = mock_open(read_data="".join(cabecalho))
+    with patch("builtins.open", m):
+        pdo = PdoOperUsih.read(ARQ_TESTE)
+        assert pdo.versao == "22.4.1"
+        assert pdo.tabela is None
+
+
 def test_eq_pdo_oper_usih():
     m: MagicMock = mock_open(read_data="".join(MockPdoOperUsih))
     with patch("builtins.open", m):
