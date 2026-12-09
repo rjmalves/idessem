@@ -1,4 +1,7 @@
-from idessem.dessem.modelos.pdo_oper_usih import TabelaPdoOperUsih
+from idessem.dessem.modelos.pdo_oper_usih import (
+    TabelaPdoOperUsih,
+    TabelaPdoOperUsih210201,
+)
 from idessem.dessem.modelos.arquivos.arquivocsv import (
     DataEstudo,
     VersaoModelo,
@@ -16,6 +19,10 @@ class PdoOperUsih(ArquivoCSV):
     """
 
     BLOCKS = [VersaoModelo, DataEstudo, TabelaPdoOperUsih]
+    VERSIONS = {
+        "21.2.1": [VersaoModelo, DataEstudo, TabelaPdoOperUsih210201],
+        "22.3.0": [VersaoModelo, DataEstudo, TabelaPdoOperUsih],
+    }
     ENCODING = "iso-8859-1"
 
     @property
@@ -62,8 +69,17 @@ class PdoOperUsih(ArquivoCSV):
         - geracao_minima (`float`)
         - potencia_instalada (`float`)
         - valor_agua (`float`)
+        - pi_balanco_hidrico (`float`)
+
+        A coluna `pi_balanco_hidrico` é impressa pelo DESSEM a partir da
+        versão 22.3.0. Em arquivos de versões anteriores, é preenchida com NaN.
 
         :return: A tabela como um dataframe
         :rtype: pd.DataFrame | None
         """
-        return self._tabela()
+        df = self._tabela()
+        if df is None:
+            return None
+        if "pi_balanco_hidrico" not in df.columns:
+            df["pi_balanco_hidrico"] = float("nan")
+        return df

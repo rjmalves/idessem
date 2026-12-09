@@ -5,6 +5,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Nao Publicado]
 
+## [1.4.1] - 2026-12-09
+
+### Corrigido
+
+- Leitura da coluna `PiBalHid` (multiplicador dual da restrição de balanço hídrico) do arquivo `PDO_OPER_USIH`, impressa pelo DESSEM a partir da versão 22.3.0 e até então descartada na leitura. A coluna está disponível como `pi_balanco_hidrico` em `PdoOperUsih.tabela`. Arquivos de versões anteriores podem ser lidos com `PdoOperUsih.read(..., version="21.2.1")`, com a coluna preenchida com `NaN`
+
 ## [1.4.0] - 2026-09-17
 
 ### Adicionado
@@ -77,7 +83,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Correção na leitura do arquivo de entrada `renovaveis.dat` [#73](https://github.com/rjmalves/idessem/issues/73)
 
-[Nao Publicado]: https://github.com/rjmalves/idessem/compare/v1.2.1...HEAD
+[Nao Publicado]: https://github.com/rjmalves/idessem/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/rjmalves/idessem/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/rjmalves/idessem/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/rjmalves/idessem/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/rjmalves/idessem/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/rjmalves/idessem/compare/v1.1.1...v1.2.0
 [1.1.0]: https://github.com/rjmalves/idessem/compare/v1.0.0...v1.1.0
