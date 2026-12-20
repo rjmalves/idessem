@@ -1,3 +1,5 @@
+import io
+
 from idessem.dessem.modelos.entdados import (
     UH,
     SIST,
@@ -2039,3 +2041,15 @@ def test_leitura_escrita_entdados():
     with patch("builtins.open", m_releitura):
         d2 = Entdados.read("./tests/mocks/arquivos/entdados.py")
         assert d1 == d2
+
+
+def test_entdados_acdesvio_roundtrip():
+    d1 = Entdados.read(MockACDESVIO)
+    reg = d1.ac(314, modificacao=ACDESVIO)
+    assert isinstance(reg, ACDESVIO)
+    assert reg.jusante == 288
+    assert reg.limite_vazao == 9999999.0
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Entdados.read(buf.getvalue())
+    assert d1 == d2

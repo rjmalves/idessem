@@ -169,3 +169,35 @@ def test_blococortesativos():
             bloco.read(fp)
         assert bloco.data.at[29, "indice_corte"] == 30
         assert bloco.data.at[29, "multiplicador"] == 0.45692382
+
+
+def test_cortes_ativos_multiplos_estagios():
+    conteudo = (
+        "PERIODO:   1  -  01/08/2022 - 00:00 a 01/08/2022 - 00:30\n"
+        "--------------------------------------------------------\n"
+        " CUSTO NO PERIODO  (1.000$):     10.0\n"
+        " CUSTO FUTURO  (1.000.000$):      0.0\n"
+        "1 - BALANCO HIDRICO\n"
+        "   ITERACAO     MULTIPLICADOR\n"
+        "--------------------------------\n"
+        "       1          0.25000000\n"
+        "==============================================================================\n"
+        "PERIODO:   2  -  01/08/2022 - 00:30 a 01/08/2022 - 01:00\n"
+        "--------------------------------------------------------\n"
+        " CUSTO NO PERIODO  (1.000$):     20.0\n"
+        " CUSTO FUTURO  (1.000.000$):      1.0\n"
+        "1 - BALANCO HIDRICO\n"
+        "   ITERACAO     MULTIPLICADOR\n"
+        "--------------------------------\n"
+        "       5          0.75000000\n"
+        "==============================================================================\n"
+    )
+    m: MagicMock = mock_open(read_data=conteudo)
+    with patch("builtins.open", m):
+        pdo = PdoOperacao.read(ARQ_TESTE)
+    df = pdo.cortes_ativos
+    assert df is not None
+    assert list(df.columns) == ["estagio", "indice_corte", "multiplicador"]
+    assert list(df["estagio"]) == [1, 2]
+    assert list(df["indice_corte"]) == [1, 5]
+    assert list(df["multiplicador"]) == [0.25, 0.75]

@@ -46,7 +46,9 @@ def test_tabela_avl_altqueda():
         assert log.tabela.at[0, "altura_jusante"] == 886.10
         assert log.tabela.at[0, "altura_liquida"] == 25.68
         assert log.tabela.at[0, "vazao_defluente_m3s"] == 160.50
-        assert log.tabela.at[0, "problema"] is None
+        assert log.tabela.at[0, "problema"] == ""
+        lajes = log.tabela[log.tabela["codigo_usina"] == 124].iloc[0]
+        assert lajes["problema"] == "HLIQ < 0"
 
 
 def test_eq_avl_altqueda():

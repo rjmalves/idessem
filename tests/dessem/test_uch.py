@@ -444,3 +444,16 @@ def test_neq_uch():
         arq2 = Uch.read(ARQ_TESTE)
         arq1.opcao_padrao_usina()[0].codigo_usina = -1
         assert arq1 != arq2
+
+
+def test_uch_ton_toff_unidade_filtro_tempo_minimo_desligada():
+    conteudo = (
+        "UCH-TON-TOFF-UNIDADE;1;1;1;4;6\nUCH-TON-TOFF-UNIDADE;2;1;1;4;10\n"
+    )
+    m: MagicMock = mock_open(read_data=conteudo)
+    with patch("builtins.open", m):
+        uch = Uch.read(ARQ_TESTE)
+    reg = uch.ton_toff_unidade(tempo_minimo_desligada=10)
+    assert reg is not None
+    assert reg.codigo_usina == 2
+    assert reg.tempo_minimo_desligada == 10

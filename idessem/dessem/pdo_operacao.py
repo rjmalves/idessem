@@ -34,6 +34,7 @@ class PdoOperacao(BlockFile):
     def __init__(self, data: Any = ...) -> None:
         super().__init__(data)
         self.__custos_operacao = None
+        self.__cortes_ativos: Optional[pd.DataFrame] = None
 
     def __concatena_blocos(self, bloco: Type[T]) -> Optional[pd.DataFrame]:
         """
@@ -117,8 +118,31 @@ class PdoOperacao(BlockFile):
             self.__custos_operacao = self.__concatena_blocos(BlocoCustos)
         return self.__custos_operacao
 
+    def __concatena_cortes_ativos(self) -> Optional[pd.DataFrame]:
+        dfs: list[pd.DataFrame] = []
+        for i, b in enumerate(self.data.of_type(BlocoCortesAtivos), start=1):
+            if not isinstance(b, BlocoCortesAtivos) or b.data is None:
+                continue
+            estagio = i
+            prev = b.previous
+            while prev is not None:
+                if (
+                    isinstance(prev, BlocoCustos)
+                    and prev.data is not None
+                    and not prev.data.empty
+                ):
+                    estagio = int(prev.data["estagio"].iloc[0])
+                    break
+                prev = prev.previous
+            df_estagio = b.data.copy()
+            df_estagio.insert(0, "estagio", estagio)
+            dfs.append(df_estagio)
+        if dfs:
+            return pd.concat(dfs, ignore_index=True)
+        return None
+
     @property
-    def cortes_ativos(self) -> pd.DataFrame:
+    def cortes_ativos(self) -> Optional[pd.DataFrame]:
         """
         Obtém tabela com informações referentes aos multiplicadores dos
         cortes.
@@ -130,7 +154,6 @@ class PdoOperacao(BlockFile):
         :return: A tabela como um dataframe
         :rtype: pd.DataFrame | None
         """
-        b = self.data.get_blocks_of_type(BlocoCortesAtivos)
-        if isinstance(b, BlocoCortesAtivos):
-            return b.data
-        return None
+        if self.__cortes_ativos is None:
+            self.__cortes_ativos = self.__concatena_cortes_ativos()
+        return self.__cortes_ativos

@@ -148,6 +148,7 @@ class Entdados(RegisterFile):
         ACJUSMED,
         ACCOFEVA,
         ACNUMMAQ,
+        ACDESVIO,
         ACPOTEFE,
     ]
 

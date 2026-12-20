@@ -21,10 +21,12 @@ from .operuh import Operuh  # noqa
 from .operut import Operut  # noqa
 from .pdo_aval_qmaxusih import PdoAvalQmaxUsih  # noqa
 from .pdo_cmobar import PdoCmoBar  # noqa
+from .pdo_cmosist import PdoCmosist  # noqa
 from .pdo_eco_fcfcortes import PdoEcoFcfCortes  # noqa
 from .pdo_eco_usih import PdoEcoUsih  # noqa
 from .pdo_eco_usih_conj import PdoEcoUsihConj  # noqa
 from .pdo_eco_usih_polin import PdoEcoUsihPolin  # noqa
+from .pdo_elev import PdoElev  # noqa
 from .pdo_eolica import PdoEolica  # noqa
 from .pdo_hidr import PdoHidr  # noqa
 from .pdo_inter import PdoInter  # noqa
@@ -34,6 +36,7 @@ from .pdo_oper_titulacao_contratos import PdoOperTitulacaoContratos  # noqa
 from .pdo_oper_titulacao_usinas import PdoOperTitulacaoUsinas  # noqa
 from .pdo_oper_tviag_calha import PdoOperTviagCalha  # noqa
 from .pdo_oper_uct import PdoOperUct  # noqa
+from .pdo_oper_usih import PdoOperUsih  # noqa
 from .pdo_operacao import PdoOperacao  # noqa
 from .pdo_reserva import PdoReserva  # noqa
 from .pdo_sist import PdoSist  # noqa
