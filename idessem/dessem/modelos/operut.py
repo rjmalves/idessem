@@ -8,7 +8,23 @@ from cfinterface.components.integerfield import IntegerField
 from cfinterface.components.line import Line
 from cfinterface.components.literalfield import LiteralField
 
-from idessem.config import MAX_UG_UCT
+from idessem.dessem.modelos.dessopc import (
+    BlocoCpxPreslv as BlocoCpxPreslv,
+    BlocoDeficit as BlocoDeficit,
+    BlocoElimCortes as BlocoElimCortes,
+    BlocoMilpIn as BlocoMilpIn,
+    BlocoNumRestSeg as BlocoNumRestSeg,
+    BlocoPeninte as BlocoPeninte,
+    BlocoPrsvlPlFinal as BlocoPrsvlPlFinal,
+    BlocoRestSegIper as BlocoRestSegIper,
+    BlocoRestSegLimInf as BlocoRestSegLimInf,
+    BlocoRestSegTetoIter as BlocoRestSegTetoIter,
+    BlocoSolverTd as BlocoSolverTd,
+    BlocoTrataTermTon as BlocoTrataTermTon,
+    BlocoUchEsperto as BlocoUchEsperto,
+    BlocoUctEsperto as BlocoUctEsperto,
+    BlocoZeraLimUh as BlocoZeraLimUh,
+)
 
 
 class BlocoInitUT(Block):
@@ -85,18 +101,24 @@ class BlocoInitUT(Block):
                 "titulacao_inicial",
                 "inflexibilidade_titulacao",
             ]
-            df = pd.DataFrame(tabela, columns=cols)
-            df = df.astype(
-                {
-                    "codigo_usina": int,
-                    "indice_unidade_geradora": int,
-                    "estado": int,
-                    "tempo_permanencia_estado": int,
-                    "meia_hora": int,
-                    "rampa_acionamento_desligamento": int,
-                    "titulacao_inicial": int,
-                }
-            )
+            df = pd.DataFrame(linhas_dados, columns=cols)
+            for col in [
+                "codigo_usina",
+                "indice_unidade_geradora",
+                "estado",
+                "tempo_permanencia_estado",
+                "meia_hora",
+                "rampa_acionamento_desligamento",
+                "titulacao_inicial",
+            ]:
+                serie = pd.to_numeric(df[col], errors="coerce")
+                df[col] = (
+                    serie.astype(int)
+                    if serie.notna().all()
+                    else serie.astype("Int64")
+                )
+            for col in ["geracao_inicial", "inflexibilidade_titulacao"]:
+                df[col] = pd.to_numeric(df[col], errors="coerce").astype(float)
             df["nome_usina"] = lista_nomes
             df = df[[cols[0], "nome_usina"] + cols[1:]]
             return df
@@ -106,16 +128,17 @@ class BlocoInitUT(Block):
 
         indice_linha = 0
         comentarios: Dict[int, List[str]] = {}
-        tabela = np.zeros((MAX_UG_UCT, 9))
+        linhas_dados: List[List[Any]] = []
         lista_nomes: List[str] = []
         while True:
             linha = file.readline()
-            # Confere se terminou o bloco
-            if BlocoInitUT.END_PATTERN in linha[:4]:
-                tabela = tabela[:indice_linha, :]
+            # Confere se terminou o bloco ou atingiu EOF
+            if not linha or BlocoInitUT.END_PATTERN in linha[:4]:
                 df = converte_tabela_em_df()
                 self.data = [comentarios, df]
                 break
+            if linha.strip() == "":
+                continue
             # Confere se a linha é de comentário
             if linha[0] == "&":
                 if comentarios.get(indice_linha) is None:
@@ -124,7 +147,7 @@ class BlocoInitUT(Block):
             else:
                 # Senão, lê como dado
                 dados_linha = self.__linha.read(linha)
-                tabela[indice_linha, :] = [dados_linha[0]] + dados_linha[2:]
+                linhas_dados.append([dados_linha[0]] + dados_linha[2:])
                 lista_nomes.append(dados_linha[1])
                 indice_linha += 1
 
@@ -141,7 +164,13 @@ class BlocoInitUT(Block):
             if linhas_comentario is not None:
                 for linha_comentario in linhas_comentario:
                     file.write(linha_comentario)
-            file.write(self.__linha.write(linha.tolist()))
+            linha_write = [
+                None
+                if pd.isna(v)
+                else (int(v) if isinstance(v, np.integer) else v)
+                for v in linha.tolist()
+            ]
+            file.write(self.__linha.write(linha_write))
         file.write(BlocoInitUT.END_PATTERN + "\n")
 
 
@@ -180,6 +209,38 @@ class BlocoOper(Block):
                 LiteralField(12, 4),
                 IntegerField(2, 17),
                 IntegerField(2, 20),
+                IntegerField(2, 23),
+                IntegerField(1, 26),
+                LiteralField(2, 28),
+                IntegerField(2, 31),
+                IntegerField(1, 34),
+                FloatField(10, 36, 2),
+                FloatField(10, 46, 2),
+                FloatField(10, 56, 2),
+            ]
+        )
+        self.__linha_I = Line(
+            [
+                IntegerField(3, 0),
+                LiteralField(12, 4),
+                IntegerField(2, 17),
+                LiteralField(2, 20),
+                IntegerField(2, 23),
+                IntegerField(1, 26),
+                IntegerField(2, 28),
+                IntegerField(2, 31),
+                IntegerField(1, 34),
+                FloatField(10, 36, 2),
+                FloatField(10, 46, 2),
+                FloatField(10, 56, 2),
+            ]
+        )
+        self.__linha_IF = Line(
+            [
+                IntegerField(3, 0),
+                LiteralField(12, 4),
+                IntegerField(2, 17),
+                LiteralField(2, 20),
                 IntegerField(2, 23),
                 IntegerField(1, 26),
                 LiteralField(2, 28),
@@ -239,16 +300,35 @@ class BlocoOper(Block):
                 "geracao_maxima",
                 "custo",
             ]
-            df = pd.DataFrame(tabela, columns=cols)
-            df = df.astype(
-                {
-                    "codigo_usina": int,
-                    "indice_unidade_geradora": int,
-                    "dia_inicial": int,
-                    "hora_inicial": int,
-                    "meia_hora_inicial": int,
-                }
-            )
+            df = pd.DataFrame(linhas_dados, columns=cols)
+            for col in [
+                "codigo_usina",
+                "indice_unidade_geradora",
+                "hora_inicial",
+                "meia_hora_inicial",
+            ]:
+                serie = pd.to_numeric(df[col], errors="coerce")
+                df[col] = (
+                    serie.astype(int)
+                    if serie.notna().all()
+                    else serie.astype("Int64")
+                )
+            if not any(isinstance(v, str) for v in df["dia_inicial"]):
+                serie_di = pd.to_numeric(df["dia_inicial"], errors="coerce")
+                df["dia_inicial"] = (
+                    serie_di.astype(int)
+                    if serie_di.notna().all()
+                    else serie_di.astype("Int64")
+                )
+            for col in [
+                "dia_final",
+                "hora_final",
+                "meia_hora_final",
+                "geracao_minima",
+                "geracao_maxima",
+                "custo",
+            ]:
+                df[col] = pd.to_numeric(df[col], errors="coerce").astype(float)
             df["nome_usina"] = lista_nomes
             df = df[[cols[0], "nome_usina"] + cols[1:]]
             return df
@@ -258,16 +338,17 @@ class BlocoOper(Block):
 
         indice_linha = 0
         comentarios: Dict[int, List[str]] = {}
-        tabela = np.zeros((MAX_UG_UCT, 11))
+        linhas_dados: List[List[Any]] = []
         lista_nomes: List[str] = []
         while True:
             linha = file.readline()
-            # Confere se terminou o bloco
-            if BlocoOper.END_PATTERN in linha[:4]:
-                tabela = tabela[:indice_linha, :]
+            # Confere se terminou o bloco ou atingiu EOF
+            if not linha or BlocoOper.END_PATTERN in linha[:4]:
                 df = converte_tabela_em_df()
                 self.data = [comentarios, df]
                 break
+            if linha.strip() == "":
+                continue
             # Confere se a linha é de comentário
             if linha[0] == "&":
                 if comentarios.get(indice_linha) is None:
@@ -276,7 +357,13 @@ class BlocoOper(Block):
             else:
                 # Senão, lê como dado
                 dados_linha = self.__linha.read(linha)
-                tabela[indice_linha, :] = [dados_linha[0]] + dados_linha[2:]
+                if (
+                    dados_linha[3] is None
+                    and len(linha) > 20
+                    and linha[20:22].strip() == "I"
+                ):
+                    dados_linha[3] = "I"
+                linhas_dados.append([dados_linha[0]] + dados_linha[2:])
                 lista_nomes.append(dados_linha[1])
                 indice_linha += 1
 
@@ -289,13 +376,34 @@ class BlocoOper(Block):
         comentarios = self.data[0]
         df = self.data[1]
         for indice, linha in df.iterrows():
-            linha_write = linha.tolist()
+            linha_write: List[Any] = [
+                None if pd.isna(v) else v for v in linha.tolist()
+            ]
+            for pos in (0, 2, 3, 4, 5, 6, 7, 8):
+                val = linha_write[pos]
+                if val is not None and not isinstance(val, str):
+                    linha_write[pos] = int(val)
             linhas_comentario = comentarios.get(indice)
             if linhas_comentario is not None:
                 for linha_comentario in linhas_comentario:
                     file.write(linha_comentario)
-            # Trata coluna de data final string
-            if np.isnan(linha_write[6]):
+            # Trata marcadores textuais de dia inicial ("I") e final ("F")
+            dia_ini_is_I = (
+                isinstance(linha_write[3], str)
+                and linha_write[3].strip() == "I"
+            )
+            dia_fim_is_F = linha_write[6] is None or (
+                isinstance(linha_write[6], str)
+                and linha_write[6].strip() == "F"
+            )
+            if dia_ini_is_I and dia_fim_is_F:
+                linha_write[3] = "I"
+                linha_write[6] = "F"
+                file.write(self.__linha_IF.write(linha_write))
+            elif dia_ini_is_I:
+                linha_write[3] = "I"
+                file.write(self.__linha_I.write(linha_write))
+            elif dia_fim_is_F:
                 linha_write[6] = "F"
                 file.write(self.__linha_F.write(linha_write))
             else:
@@ -812,7 +920,7 @@ class BlocoTrataInviabIlha(Block):
         self.__linha = Line(
             [
                 LiteralField(17, 0),
-                IntegerField(1, 19),
+                IntegerField(2, 18),
             ]
         )
 

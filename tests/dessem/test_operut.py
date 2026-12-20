@@ -1,4 +1,6 @@
 # Rotinas de testes associadas ao arquivo operut.dat do DESSEM
+import io
+
 from idessem.dessem.modelos.operut import (
     BlocoInitUT,
     BlocoOper,
@@ -63,7 +65,22 @@ def test_atributos_encontrados_operut():
         assert op.tolerilh is None
         assert op.crossover is None
         assert op.engolimento is None
-        assert op.tratainviabilha is None
+        assert op.tratainviabilha == 1
+        assert op.zeralimuh is None
+        assert op.deficit is None
+        assert op.peninte is None
+        assert op.solvertd is None
+        assert op.prsvlplfinal is None
+        assert op.elimcortes is None
+        assert op.tratatermton is None
+        assert op.numrestseg is None
+        assert op.restsegtetoiter is None
+        assert op.restsegliminf is None
+        assert op.restsegiper is None
+        assert op.uctesperto is None
+        assert op.uchesperto is None
+        assert op.milpin is None
+        assert op.cpxpreslv is None
 
 
 def test_atributos_nao_encontrados_operut():
@@ -86,6 +103,21 @@ def test_atributos_nao_encontrados_operut():
         assert op.crossover is None
         assert op.engolimento is None
         assert op.tratainviabilha is None
+        assert op.zeralimuh is None
+        assert op.deficit is None
+        assert op.peninte is None
+        assert op.solvertd is None
+        assert op.prsvlplfinal is None
+        assert op.elimcortes is None
+        assert op.tratatermton is None
+        assert op.numrestseg is None
+        assert op.restsegtetoiter is None
+        assert op.restsegliminf is None
+        assert op.restsegiper is None
+        assert op.uctesperto is None
+        assert op.uchesperto is None
+        assert op.milpin is None
+        assert op.cpxpreslv is None
 
 
 # Bloco INIT
@@ -741,3 +773,142 @@ def test_leitura_escrita_operut():
     with patch("builtins.open", m_releitura):
         op2 = Operut.read(ARQ_TESTE)
         assert op1 == op2
+
+
+def test_operut_tratainviabilha_1_e_2_espacos():
+    op1 = Operut.read("TRATA_INVIAB_ILHA 1\n")
+    op2 = Operut.read("TRATA_INVIAB_ILHA  1\n")
+    assert op1.tratainviabilha == 1
+    assert op2.tratainviabilha == 1
+    assert op1 == op2
+
+
+def test_operut_novas_diretivas_roundtrip():
+    conteudo = (
+        "ZERALIMUH\n"
+        "DEFICIT 1\n"
+        "PENINTE 0.35\n"
+        "SOLVERTD 1\n"
+        "PRSLVPLFINAL 1\n"
+        "ELIMCORTES 0\n"
+        "TRATA_TERM_TON\n"
+        "NUMRESTSEG 8\n"
+        "RESTSEGTETOITER 1\n"
+        "RESTSEGLIMINF 1\n"
+        "RESTSEGIPER 3\n"
+        "UCTESPERTO 1\n"
+        "UCHESPERTO 1\n"
+        "MILPIN\n"
+        "CPXPRESLV\n"
+    )
+    op1 = Operut.read(conteudo)
+    assert op1.zeralimuh == "ZERALIMUH"
+    assert op1.deficit == 1
+    assert op1.peninte == 0.35
+    assert op1.solvertd == 1
+    assert op1.prsvlplfinal == 1
+    assert op1.elimcortes == 0
+    assert op1.tratatermton == "TRATA_TERM_TON"
+    assert op1.numrestseg == 8
+    assert op1.restsegtetoiter == 1
+    assert op1.restsegliminf == 1
+    assert op1.restsegiper == 3
+    assert op1.uctesperto == 1
+    assert op1.uchesperto == 1
+    assert op1.milpin == "MILPIN"
+    assert op1.cpxpreslv == "CPXPRESLV"
+    buf = io.StringIO()
+    op1.write(buf)
+    op2 = Operut.read(buf.getvalue())
+    assert op1 == op2
+
+
+def test_operut_init_legado_2018_2019_roundtrip():
+    conteudo = (
+        "INIT\n"
+        " 60 N.FLU_DESSEM   03    1          206    380\n"
+        "  1  ANGRA 1        1    1       640.00    980  0  0\n"
+        "FIM\n"
+    )
+    op1 = Operut.read(conteudo)
+    df = op1.condicoes_iniciais
+    assert df is not None
+    assert len(df) == 2
+    assert pd.isna(df.at[0, "meia_hora"])
+    assert pd.isna(df.at[0, "titulacao_inicial"])
+    assert df.at[1, "meia_hora"] == 0
+    assert pd.isna(df.at[1, "titulacao_inicial"])
+    buf = io.StringIO()
+    op1.write(buf)
+    op2 = Operut.read(buf.getvalue())
+    assert op1 == op2
+
+
+def test_operut_init_oper_mais_de_600_linhas_roundtrip():
+    init_rows = [
+        f"{(i % 900) + 1:3d}  UTE_{i:04d}       1    1      100.000    100  0  0  1        100.\n"
+        for i in range(650)
+    ]
+    oper_rows = [
+        f"{(i % 900) + 1:3d} UTE_{i:04d}     1  6  0 0 F                                50.00\n"
+        for i in range(650)
+    ]
+    conteudo = (
+        "INIT\n"
+        + "".join(init_rows)
+        + "FIM\nOPER\n"
+        + "".join(oper_rows)
+        + "FIM\n"
+    )
+    op1 = Operut.read(conteudo)
+    assert op1.condicoes_iniciais is not None
+    assert op1.limites_e_condicoes_operativas is not None
+    assert len(op1.condicoes_iniciais) == 650
+    assert len(op1.limites_e_condicoes_operativas) == 650
+    buf = io.StringIO()
+    op1.write(buf)
+    op2 = Operut.read(buf.getvalue())
+    assert op1 == op2
+
+
+def test_operut_init_oper_truncado_sem_fim():
+    conteudo = (
+        "INIT\n"
+        "  1  ANGRA 1        1    1      582.000   1584  0  0  1        582.\n"
+    )
+    op = Operut.read(conteudo)
+    assert op.condicoes_iniciais is not None
+    assert len(op.condicoes_iniciais) == 1
+    conteudo_oper = (
+        "OPER\n"
+        "  1 ANGRA 1       1  6  0 0 F                                31.17\n"
+    )
+    op_oper = Operut.read(conteudo_oper)
+    assert op_oper.limites_e_condicoes_operativas is not None
+    assert len(op_oper.limites_e_condicoes_operativas) == 1
+
+
+def test_operut_oper_dia_inicial_I_e_final_F_roundtrip():
+    conteudo = (
+        "OPER\n"
+        "  1 ANGRA 1       1  I  0 0 F                                31.17\n"
+        " 13 ANGRA 2       1  I  0 0  7  0 0                          20.12\n"
+        "211 BAIXADA FL    1  6  0 0 F                               560.62\n"
+        "434 W.ARJONA O    1  6  0 0  7  0 0      10.00      50.00    97.18\n"
+        "FIM\n"
+    )
+    op1 = Operut.read(conteudo)
+    df = op1.limites_e_condicoes_operativas
+    assert df is not None
+    assert df.at[0, "dia_inicial"] == "I"
+    assert pd.isna(df.at[0, "dia_final"])
+    assert df.at[1, "dia_inicial"] == "I"
+    assert df.at[1, "dia_final"] == 7.0
+    assert df.at[2, "dia_inicial"] == 6
+    assert pd.isna(df.at[2, "dia_final"])
+    assert df.at[3, "dia_inicial"] == 6
+    assert df.at[3, "dia_final"] == 7.0
+    buf = io.StringIO()
+    op1.write(buf)
+    op2 = Operut.read(buf.getvalue())
+    assert op1 == op2
