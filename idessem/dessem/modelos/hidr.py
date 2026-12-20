@@ -1,9 +1,13 @@
 from cfinterface.components.register import Register
 from cfinterface.components.line import Line
-from cfinterface.components.literalfield import LiteralField
 from cfinterface.components.integerfield import IntegerField
 from cfinterface.components.floatfield import FloatField
 from typing import List
+
+from idessem.dessem.modelos.componentes.binaryfield import (
+    Latin1LiteralField,
+    RawBytesField,
+)
 
 
 class RegistroUHEHidr(Register):
@@ -14,7 +18,7 @@ class RegistroUHEHidr(Register):
 
     LINE = Line(
         [
-            LiteralField(size=12, starting_position=0),  # Nome
+            Latin1LiteralField(size=12, starting_position=0),  # Nome
             IntegerField(size=4, starting_position=12),  # Posto
             IntegerField(size=8, starting_position=16),  # Posto BDH
             IntegerField(size=4, starting_position=24),  # Subsistema
@@ -70,7 +74,7 @@ class RegistroUHEHidr(Register):
             FloatField(size=4, starting_position=184),  # Potência Conj. 3
             FloatField(size=4, starting_position=188),  # Potência Conj. 4
             FloatField(size=4, starting_position=192),  # Potência Conj. 5
-            LiteralField(size=300, starting_position=196),  # Campos ignorados
+            RawBytesField(size=300, starting_position=196),  # Campos ignorados
             FloatField(size=4, starting_position=496),  # H Nominal 1
             FloatField(size=4, starting_position=500),  # H Nominal 2
             FloatField(size=4, starting_position=504),  # H Nominal 3
@@ -131,10 +135,12 @@ class RegistroUHEHidr(Register):
             FloatField(size=4, starting_position=724),  # TEIF
             FloatField(size=4, starting_position=728),  # IP
             IntegerField(size=4, starting_position=732),  # Tipo Perda
-            LiteralField(size=12, starting_position=736),  # Data
-            LiteralField(size=39, starting_position=748),  # Observação
+            Latin1LiteralField(size=12, starting_position=736),  # Data
+            Latin1LiteralField(size=39, starting_position=748),  # Observação
             FloatField(size=4, starting_position=787),  # Volume de Referência
-            LiteralField(size=1, starting_position=791),  # Tipo de Regular.
+            Latin1LiteralField(
+                size=1, starting_position=791
+            ),  # Tipo de Regular.
         ],
         storage="BINARY",
     )
@@ -466,7 +472,7 @@ class RegistroUHEHidrF64(RegistroUHEHidr):
 
     LINE = Line(
         [
-            LiteralField(size=12, starting_position=0),  # Nome
+            Latin1LiteralField(size=12, starting_position=0),  # Nome
             IntegerField(size=4, starting_position=12),  # Posto
             IntegerField(size=8, starting_position=16),  # Posto BDH
             IntegerField(size=4, starting_position=24),  # Subsistema
@@ -522,7 +528,7 @@ class RegistroUHEHidrF64(RegistroUHEHidr):
             FloatField(size=4, starting_position=224),  # Potência Conj. 3
             FloatField(size=4, starting_position=228),  # Potência Conj. 4
             FloatField(size=4, starting_position=232),  # Potência Conj. 5
-            LiteralField(size=300, starting_position=236),  # Campos ignorados
+            RawBytesField(size=300, starting_position=236),  # Campos ignorados
             FloatField(size=4, starting_position=536),  # H Nominal 1
             FloatField(size=4, starting_position=540),  # H Nominal 2
             FloatField(size=4, starting_position=544),  # H Nominal 3
@@ -583,10 +589,12 @@ class RegistroUHEHidrF64(RegistroUHEHidr):
             FloatField(size=4, starting_position=764),  # TEIF
             FloatField(size=4, starting_position=768),  # IP
             IntegerField(size=4, starting_position=772),  # Tipo Perda
-            LiteralField(size=12, starting_position=776),  # Data
-            LiteralField(size=39, starting_position=788),  # Observação
+            Latin1LiteralField(size=12, starting_position=776),  # Data
+            Latin1LiteralField(size=39, starting_position=788),  # Observação
             FloatField(size=4, starting_position=827),  # Volume de Referência
-            LiteralField(size=1, starting_position=831),  # Tipo de Regular.
+            Latin1LiteralField(
+                size=1, starting_position=831
+            ),  # Tipo de Regular.
         ],
         storage="BINARY",
     )

@@ -1,4 +1,5 @@
 from io import BytesIO
+import struct
 from unittest.mock import MagicMock, patch
 
 import pandas as pd  # type: ignore
@@ -262,3 +263,62 @@ def test_leitura_escrita_hidr_f64():
     h2 = Hidr.read(buffer.getvalue())
     assert h2.tamanho_registro == RegistroUHEHidrF64.TAMANHO_REGISTRO
     assert h1 == h2
+
+
+def test_hidr_preserva_bytes_opacos_e_latin1_f32():
+    with open(ARQ_TESTE, "rb") as fp:
+        raw = bytearray(fp.read(RegistroUHEHidr.TAMANHO_REGISTRO))
+    raw[0:12] = "SÃO SIMÃO".ljust(12).encode("latin-1")
+    raw[196:200] = struct.pack("<f", 123.45)
+    raw[748:787] = "OBSERVAÇÃO ÚNICA".ljust(39).encode("latin-1")
+    h = Hidr.read(bytes(raw), version="f32")
+    assert h.cadastro.iloc[0]["nome_usina"] == "SÃO SIMÃO"
+    assert h.cadastro.iloc[0]["observacao"] == "OBSERVAÇÃO ÚNICA"
+    buf = BytesIO()
+    h.write(buf)
+    out = buf.getvalue()
+    assert len(out) == RegistroUHEHidr.TAMANHO_REGISTRO
+    assert out[0:12] == bytes(raw[0:12])
+    assert out[196:496] == bytes(raw[196:496])
+    assert out[748:787] == bytes(raw[748:787])
+
+
+def test_hidr_preserva_bytes_opacos_e_latin1_f64():
+    with open(ARQ_TESTE_F64, "rb") as fp:
+        raw = bytearray(fp.read(RegistroUHEHidrF64.TAMANHO_REGISTRO))
+    raw[0:12] = "SÃO SIMÃO".ljust(12).encode("latin-1")
+    raw[236:240] = struct.pack("<f", 123.45)
+    raw[788:827] = "OBSERVAÇÃO ÚNICA".ljust(39).encode("latin-1")
+    h = Hidr.read(bytes(raw), version="f64")
+    assert h.cadastro.iloc[0]["nome_usina"] == "SÃO SIMÃO"
+    assert h.cadastro.iloc[0]["observacao"] == "OBSERVAÇÃO ÚNICA"
+    buf = BytesIO()
+    h.write(buf)
+    out = buf.getvalue()
+    assert len(out) == RegistroUHEHidrF64.TAMANHO_REGISTRO
+    assert out[0:12] == bytes(raw[0:12])
+    assert out[236:536] == bytes(raw[236:536])
+    assert out[788:827] == bytes(raw[788:827])
+
+    with open(ARQ_TESTE, "rb") as fp:
+        raw_f32 = bytearray(fp.read(RegistroUHEHidr.TAMANHO_REGISTRO))
+    raw_f32[196:200] = struct.pack("<f", 456.78)
+    h32 = Hidr.read(bytes(raw_f32), version="f32")
+    h32.converte_tamanho_registro("f64")
+    buf_conv = BytesIO()
+    h32.write(buf_conv)
+    out_conv = buf_conv.getvalue()
+    assert len(out_conv) == RegistroUHEHidrF64.TAMANHO_REGISTRO
+    assert out_conv[236:536] == bytes(raw_f32[196:496])
+
+
+def test_hidr_atualiza_maquinas_conjunto_na_escrita():
+    with open(ARQ_TESTE, "rb") as fp:
+        raw = fp.read(RegistroUHEHidr.TAMANHO_REGISTRO)
+    h1 = Hidr.read(raw, version="f32")
+    orig = int(h1.cadastro.loc[1, "maquinas_conjunto_1"])
+    h1.cadastro.loc[1, "maquinas_conjunto_1"] = orig + 5
+    buf = BytesIO()
+    h1.write(buf)
+    h2 = Hidr.read(buf.getvalue(), version="f32")
+    assert int(h2.cadastro.loc[1, "maquinas_conjunto_1"]) == orig + 5
