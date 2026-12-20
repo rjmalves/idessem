@@ -23,7 +23,7 @@ class TabelaAvlAltQueda(TabelaCSV):
             FloatField(size=10, decimal_digits=2),
             FloatField(size=10, decimal_digits=2),
             FloatField(size=12, decimal_digits=2),
-            FloatField(size=19, decimal_digits=2),
+            LiteralField(size=19),
         ],
         delimiter=";",
     )

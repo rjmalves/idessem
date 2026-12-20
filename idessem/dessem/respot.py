@@ -63,7 +63,7 @@ class Respot(RegisterFile):
         codigo_area: Optional[int] = None,
         limite_inferior: Optional[float] = None,
         df: bool = False,
-    ) -> Optional[Union[RP, List[RP], pd.DataFrame]]:
+    ) -> Optional[Union[LM, List[LM], pd.DataFrame]]:
         """
         Obtém um registro que especifica o requisito de reserva de potência
         mínimo para a área de controle descritas pelo :class:`Respot`.

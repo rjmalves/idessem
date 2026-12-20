@@ -166,7 +166,7 @@ class Uch(RegisterFile):
         codigo_conjunto: Optional[int] = None,
         codigo_unidade: Optional[int] = None,
         tempo_minimo_ligada: Optional[int] = None,
-        tempo_maximo_ligada: Optional[int] = None,
+        tempo_minimo_desligada: Optional[int] = None,
         df: bool = False,
     ) -> Optional[
         Union[
@@ -189,8 +189,8 @@ class Uch(RegisterFile):
         :type codigo_unidade: int | None
         :param tempo_minimo_ligada: tempo mínimo ligada em horas
         :type tempo_minimo_ligada: int | None
-        :param tempo_maximo_ligada: tempo máximo ligada em horas
-        :type tempo_maximo_ligada: int | None
+        :param tempo_minimo_desligada: tempo mínimo desligada em horas
+        :type tempo_minimo_desligada: int | None
         :return: Um ou mais registros, se existirem.
         :rtype: `UchTonToffUnidade` |
             List[`UchTonToffUnidade`] | `None` | `DataFrame`
@@ -202,7 +202,7 @@ class Uch(RegisterFile):
             codigo_conjunto=codigo_conjunto,
             codigo_unidade=codigo_unidade,
             tempo_minimo_ligada=tempo_minimo_ligada,
-            tempo_maximo_ligada=tempo_maximo_ligada,
+            tempo_minimo_desligada=tempo_minimo_desligada,
             df=df,
         )
 

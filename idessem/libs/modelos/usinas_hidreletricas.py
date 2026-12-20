@@ -451,18 +451,18 @@ class HidreletricaVazaoJusanteInfluenciaPosto(Register):
         self.data[0] = c
 
     @property
-    def codigo_usina_influenciadora(self) -> Optional[float]:
+    def codigo_usina_influenciadora(self) -> Optional[int]:
         """
         O código da usina cuja vazão incremental influencia
         lateralmente.
 
         :return: O código da usina
-        :rtype: float | None
+        :rtype: int | None
         """
         return self.data[1]
 
     @codigo_usina_influenciadora.setter
-    def codigo_usina_influenciadora(self, c: float) -> None:
+    def codigo_usina_influenciadora(self, c: int) -> None:
         self.data[1] = c
 
     @property
