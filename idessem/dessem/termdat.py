@@ -58,6 +58,7 @@ class Term(RegisterFile):
         codigo_usina: Optional[int] = None,
         codigo_unidade: Optional[int] = None,
         df: bool = False,
+        custo_desligamento: Optional[float] = None,
     ) -> Optional[Union[CADUNIDT, List[CADUNIDT], pd.DataFrame]]:
         """
         Obtém um registro que define as características das unidades
@@ -71,6 +72,8 @@ class Term(RegisterFile):
         :param df: ignorar os filtros e retornar
             todos os dados de registros como um DataFrame
         :type df: bool
+        :param custo_desligamento: custo de desligamento da unidade
+        :type custo_desligamento: float | None
 
         :return: Um ou mais registros, se existirem.
         :rtype: :class:`CADUNIDT` | list[:class:`CADUNIDT`] | :class:`pd.DataFrame` | None
@@ -80,6 +83,7 @@ class Term(RegisterFile):
             CADUNIDT,
             codigo_usina=codigo_usina,
             codigo_unidade=codigo_unidade,
+            custo_desligamento=custo_desligamento,
             df=df,
         )
 
