@@ -11,11 +11,11 @@ class CADUSIT(Register):
     Registro que define as características das usinas termoelétricas.
     """
 
-    IDENTIFIER = "CADUSIT "
-    IDENTIFIER_DIGITS = 8
+    IDENTIFIER = "CADUSIT"
+    IDENTIFIER_DIGITS = 7
     LINE = Line(
         [
-            IntegerField(size=3, starting_position=8),
+            IntegerField(size=4, starting_position=7),
             LiteralField(size=12, starting_position=12),
             IntegerField(size=2, starting_position=25),
             IntegerField(size=4, starting_position=28),
@@ -160,11 +160,11 @@ class CADUNIDT(Register):
     usinas termoelétricas.
     """
 
-    IDENTIFIER = "CADUNIDT "
-    IDENTIFIER_DIGITS = 9
+    IDENTIFIER = "CADUNIDT"
+    IDENTIFIER_DIGITS = 8
     LINE = Line(
         [
-            IntegerField(size=3, starting_position=9),
+            IntegerField(size=4, starting_position=8),
             IntegerField(size=3, starting_position=12),
             IntegerField(size=4, starting_position=16),
             IntegerField(size=2, starting_position=21),
@@ -176,9 +176,10 @@ class CADUNIDT(Register):
             IntegerField(size=5, starting_position=55),
             IntegerField(size=5, starting_position=61),
             FloatField(size=10, starting_position=67, decimal_digits=2),
+            FloatField(size=10, starting_position=78, decimal_digits=2),
             FloatField(size=10, starting_position=89, decimal_digits=2),
             FloatField(size=10, starting_position=100, decimal_digits=3),
-            FloatField(size=10, starting_position=112, decimal_digits=3),
+            FloatField(size=10, starting_position=111, decimal_digits=3),
             IntegerField(size=1, starting_position=122),
             IntegerField(size=2, starting_position=124),
             IntegerField(size=3, starting_position=127),
@@ -369,6 +370,20 @@ class CADUNIDT(Register):
         self.data[12] = c
 
     @property
+    def custo_desligamento(self) -> Optional[float]:
+        """
+        O custo de desligamento.
+
+        :return: O custo.
+        :rtype: float | None
+        """
+        return self.data[13]
+
+    @custo_desligamento.setter
+    def custo_desligamento(self, c: float) -> None:
+        self.data[13] = c
+
+    @property
     def rampa_subida(self) -> Optional[float]:
         """
         A rampa de subida.
@@ -376,11 +391,11 @@ class CADUNIDT(Register):
         :return: A rampa.
         :rtype: float | None
         """
-        return self.data[13]
+        return self.data[14]
 
     @rampa_subida.setter
     def rampa_subida(self, c: float) -> None:
-        self.data[13] = c
+        self.data[14] = c
 
     @property
     def rampa_descida(self) -> Optional[float]:
@@ -390,11 +405,11 @@ class CADUNIDT(Register):
         :return: A rampa.
         :rtype: float | None
         """
-        return self.data[14]
+        return self.data[15]
 
     @rampa_descida.setter
     def rampa_descida(self, c: float) -> None:
-        self.data[14] = c
+        self.data[15] = c
 
     @property
     def geracao_maxima_ou_minima(self) -> Optional[int]:
@@ -405,11 +420,11 @@ class CADUNIDT(Register):
         :return: O flag.
         :rtype: int | None
         """
-        return self.data[15]
+        return self.data[16]
 
     @geracao_maxima_ou_minima.setter
     def geracao_maxima_ou_minima(self, c: int) -> None:
-        self.data[15] = c
+        self.data[16] = c
 
     @property
     def numero_maximo_oscilacoes(self) -> Optional[int]:
@@ -420,11 +435,11 @@ class CADUNIDT(Register):
         :return: O número máximo.
         :rtype: int | None
         """
-        return self.data[16]
+        return self.data[17]
 
     @numero_maximo_oscilacoes.setter
     def numero_maximo_oscilacoes(self, c: int) -> None:
-        self.data[16] = c
+        self.data[17] = c
 
     @property
     def unidades_equivalentes(self) -> Optional[int]:
@@ -435,11 +450,11 @@ class CADUNIDT(Register):
         :return: O flag.
         :rtype: int | None
         """
-        return self.data[17]
+        return self.data[18]
 
     @unidades_equivalentes.setter
     def unidades_equivalentes(self, c: int) -> None:
-        self.data[17] = c
+        self.data[18] = c
 
     @property
     def rampa_transicao(self) -> Optional[float]:
@@ -449,11 +464,11 @@ class CADUNIDT(Register):
         :return: O flag.
         :rtype: float | None
         """
-        return self.data[18]
+        return self.data[19]
 
     @rampa_transicao.setter
     def rampa_transicao(self, c: float) -> None:
-        self.data[18] = c
+        self.data[19] = c
 
 
 class CADCONF(Register):
@@ -461,11 +476,11 @@ class CADCONF(Register):
     Registro que define as unidades equivalentes e reais.
     """
 
-    IDENTIFIER = "CADCONF "
-    IDENTIFIER_DIGITS = 8
+    IDENTIFIER = "CADCONF"
+    IDENTIFIER_DIGITS = 7
     LINE = Line(
         [
-            IntegerField(size=3, starting_position=8),
+            IntegerField(size=4, starting_position=7),
             IntegerField(size=3, starting_position=12),
             IntegerField(size=3, starting_position=16),
         ]
@@ -521,11 +536,11 @@ class CADMIN(Register):
     acionamento da unidade equivalente.
     """
 
-    IDENTIFIER = "CADMIN "
-    IDENTIFIER_DIGITS = 7
+    IDENTIFIER = "CADMIN"
+    IDENTIFIER_DIGITS = 6
     LINE = Line(
         [
-            IntegerField(size=3, starting_position=8),
+            IntegerField(size=4, starting_position=7),
             IntegerField(size=3, starting_position=12),
             IntegerField(size=3, starting_position=16),
         ]

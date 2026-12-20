@@ -1,3 +1,5 @@
+import io
+
 from idessem.dessem.modelos.termdat import CADUSIT, CADUNIDT, CADCONF, CADMIN
 from idessem.dessem.termdat import Term
 from tests.mocks.mock_open import mock_open
@@ -72,6 +74,7 @@ def test_registro_cadunidt_operuh():
         0,
         None,
         None,
+        None,
         70,
         90,
         None,
@@ -115,6 +118,9 @@ def test_registro_cadunidt_operuh():
     assert r.custo_acionamento_quente is None
     r.custo_acionamento_quente = -1
     assert r.custo_acionamento_quente == -1
+    assert r.custo_desligamento is None
+    r.custo_desligamento = -1
+    assert r.custo_desligamento == -1
     assert r.rampa_subida == 70
     r.rampa_subida = -1
     assert r.rampa_subida == -1
@@ -227,3 +233,50 @@ def test_leitura_escrita_term():
     with patch("builtins.open", m_releitura):
         d2 = Term.read("./tests/mocks/arquivos/termdat.py")
         assert d1 == d2
+
+
+def test_cadunidt_ccold_chot_cstd_roundtrip():
+    linha = (
+        "CADUNIDT  35  1 2024 10 10 00 0     250.000    180.000   168    24 "
+        "   1234.56     789.10      45.67     70.000     90.000 1  2   1     "
+        "12.345\n"
+    )
+    t1 = Term.read(linha)
+    reg = t1.cadunidt(codigo_usina=35, codigo_unidade=1)
+    assert isinstance(reg, CADUNIDT)
+    assert reg.custo_acionamento_frio == 1234.56
+    assert reg.custo_acionamento_quente == 789.10
+    assert reg.custo_desligamento == 45.67
+    assert reg.rampa_subida == 70.0
+    assert reg.rampa_descida == 90.0
+    assert reg.geracao_maxima_ou_minima == 1
+    assert reg.numero_maximo_oscilacoes == 2
+    assert reg.unidades_equivalentes == 1
+    assert reg.rampa_transicao == 12.345
+    assert t1.cadunidt(custo_desligamento=45.67) == reg
+    buf = io.StringIO()
+    t1.write(buf)
+    out = buf.getvalue()
+    assert out[121] == " "
+    assert out[122] == "1"
+    t2 = Term.read(out)
+    assert t1 == t2
+
+
+def test_termdat_codigo_usina_4_digitos_roundtrip():
+    conteudo = (
+        "CADUSIT1001 UTE MIL UM    1 2024 01 01 00 0    2\n"
+        "CADUNIDT1001  1 2024 01 01 00 0     100.000     50.000     4     6 "
+        "    100.00     200.00      30.00     10.000     15.000\n"
+        "CADCONF1001   1   2\n"
+        "CADMIN 1001   1   1\n"
+    )
+    t1 = Term.read(conteudo)
+    assert t1.cadusit(codigo_usina=1001) is not None
+    assert t1.cadunidt(codigo_usina=1001) is not None
+    assert t1.cadconf(codigo_usina=1001) is not None
+    assert t1.cadmin(codigo_usina=1001) is not None
+    buf = io.StringIO()
+    t1.write(buf)
+    t2 = Term.read(buf.getvalue())
+    assert t1 == t2
