@@ -320,6 +320,9 @@ class Hidr(RegisterFile):
                 [f"evaporacao_{m}" for m in MESES_ABREV]
             ].tolist()
             r.numero_conjuntos_maquinas = linha["numero_conjuntos_maquinas"]
+            r.numero_maquinas_conjunto = linha[
+                [f"maquinas_conjunto_{i}" for i in range(1, 6)]
+            ].tolist()
             r.potef_conjunto = linha[
                 [f"potencia_nominal_conjunto_{i}" for i in range(1, 6)]
             ].tolist()
