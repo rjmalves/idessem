@@ -31,6 +31,9 @@ class BlocoInitUT(Block):
     """
     Bloco de informações das condições iniciais das usinas
     termelétricas do DESSEM, existente no `operut.dat`.
+
+    Em caso de fim de arquivo prematuro antes do marcador `FIM`, a leitura
+    encerra de forma segura preservando os registros parciais já lidos.
     """
 
     BEGIN_PATTERN = r"^INIT"
@@ -178,6 +181,9 @@ class BlocoOper(Block):
     """
     Bloco de informações dos limites e condições operativas das unidades
     termelétricas do DESSEM, existente no `operut.dat`.
+
+    Em caso de fim de arquivo prematuro antes do marcador `FIM`, a leitura
+    encerra de forma segura preservando os registros parciais já lidos.
     """
 
     BEGIN_PATTERN = r"^OPER"
