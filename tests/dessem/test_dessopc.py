@@ -1,4 +1,6 @@
 # Rotinas de testes associadas ao arquivo dessopc.dat do DESSEM
+import io
+
 from idessem.dessem.modelos.dessopc import (
     BlocoUcTerm,
     BlocoUctPar,
@@ -56,7 +58,22 @@ def test_atributos_encontrados_dessopc():
         assert op.tolerilh is None
         assert op.crossover is not None
         assert op.engolimento is None
-        assert op.tratainviabilha is None
+        assert op.tratainviabilha == 1
+        assert op.zeralimuh is None
+        assert op.deficit is None
+        assert op.peninte is None
+        assert op.solvertd is None
+        assert op.prsvlplfinal is None
+        assert op.elimcortes is None
+        assert op.tratatermton is None
+        assert op.numrestseg is None
+        assert op.restsegtetoiter is None
+        assert op.restsegliminf is None
+        assert op.restsegiper is None
+        assert op.uctesperto is None
+        assert op.uchesperto is None
+        assert op.milpin is None
+        assert op.cpxpreslv is None
 
 
 def test_atributos_nao_encontrados_dessopc():
@@ -77,6 +94,21 @@ def test_atributos_nao_encontrados_dessopc():
         assert op.crossover is None
         assert op.engolimento is None
         assert op.tratainviabilha is None
+        assert op.zeralimuh is None
+        assert op.deficit is None
+        assert op.peninte is None
+        assert op.solvertd is None
+        assert op.prsvlplfinal is None
+        assert op.elimcortes is None
+        assert op.tratatermton is None
+        assert op.numrestseg is None
+        assert op.restsegtetoiter is None
+        assert op.restsegliminf is None
+        assert op.restsegiper is None
+        assert op.uctesperto is None
+        assert op.uchesperto is None
+        assert op.milpin is None
+        assert op.cpxpreslv is None
 
 
 # Bloco UCTERM
@@ -636,3 +668,51 @@ def test_leitura_escrita_dessopc():
     with patch("builtins.open", m_releitura):
         op2 = Dessopc.read(ARQ_TESTE)
         assert op1 == op2
+
+
+def test_dessopc_tratainviabilha_1_e_2_espacos():
+    op1 = Dessopc.read("TRATA_INVIAB_ILHA 1\n")
+    op2 = Dessopc.read("TRATA_INVIAB_ILHA  1\n")
+    assert op1.tratainviabilha == 1
+    assert op2.tratainviabilha == 1
+    assert op1 == op2
+
+
+def test_dessopc_novas_diretivas_roundtrip():
+    conteudo = (
+        "ZERALIMUH\n"
+        "DEFICIT 1\n"
+        "PENINTE 0.35\n"
+        "SOLVERTD 1\n"
+        "PRSLVPLFINAL 1\n"
+        "ELIMCORTES 0\n"
+        "TRATA_TERM_TON\n"
+        "NUMRESTSEG 8\n"
+        "RESTSEGTETOITER 1\n"
+        "RESTSEGLIMINF 1\n"
+        "RESTSEGIPER 3\n"
+        "UCTESPERTO 1\n"
+        "UCHESPERTO 1\n"
+        "MILPIN\n"
+        "CPXPRESLV\n"
+    )
+    op1 = Dessopc.read(conteudo)
+    assert op1.zeralimuh == "ZERALIMUH"
+    assert op1.deficit == 1
+    assert op1.peninte == 0.35
+    assert op1.solvertd == 1
+    assert op1.prsvlplfinal == 1
+    assert op1.elimcortes == 0
+    assert op1.tratatermton == "TRATA_TERM_TON"
+    assert op1.numrestseg == 8
+    assert op1.restsegtetoiter == 1
+    assert op1.restsegliminf == 1
+    assert op1.restsegiper == 3
+    assert op1.uctesperto == 1
+    assert op1.uchesperto == 1
+    assert op1.milpin == "MILPIN"
+    assert op1.cpxpreslv == "CPXPRESLV"
+    buf = io.StringIO()
+    op1.write(buf)
+    op2 = Dessopc.read(buf.getvalue())
+    assert op1 == op2
