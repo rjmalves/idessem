@@ -322,3 +322,14 @@ def test_hidr_atualiza_maquinas_conjunto_na_escrita():
     h1.write(buf)
     h2 = Hidr.read(buf.getvalue(), version="f32")
     assert int(h2.cadastro.loc[1, "maquinas_conjunto_1"]) == orig + 5
+
+
+def test_hidr_rejeita_texto_fora_de_latin1_na_escrita():
+    import pytest
+
+    with open(ARQ_TESTE, "rb") as fp:
+        raw = fp.read(RegistroUHEHidr.TAMANHO_REGISTRO)
+    h = Hidr.read(raw, version="f32")
+    h.cadastro.loc[1, "nome_usina"] = "USINA €"
+    with pytest.raises(UnicodeEncodeError):
+        h.write(BytesIO())

@@ -46,6 +46,10 @@ class Latin1LiteralField(Field):
     """
     Campo textual com suporte a leitura e escrita em codificação `latin-1`
     para arquivos binários legados.
+
+    Aplica `strip()` na leitura e preenchimento à direita com espaços na
+    escrita (mesma convenção de `LiteralField`). Caracteres fora de `latin-1`
+    levantam `UnicodeEncodeError` explicitamente na escrita binária.
     """
 
     __slots__ = []
@@ -70,11 +74,7 @@ class Latin1LiteralField(Field):
 
     def _binary_write(self) -> bytes:
         if isinstance(self._value, str):
-            return (
-                self._value[: self._size]
-                .ljust(self._size)
-                .encode("latin-1", errors="replace")
-            )
+            return self._value[: self._size].ljust(self._size).encode("latin-1")
         return b" " * self._size
 
     def _textual_write(self) -> str:
